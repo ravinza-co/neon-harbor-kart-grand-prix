@@ -1,5 +1,10 @@
 # Neon Harbor Grand Prix
 
+[![make.fun · best-kart-racer-game-20261222-1600](https://make.fun/badge/best-kart-racer-game-20261222-1600.svg)](https://make.fun/bounty/best-kart-racer-game-20261222-1600?utm_source=github&utm_medium=readme&utm_campaign=best-kart-racer-game-20261222-1600)
+[![rank](https://make.fun/badge/best-kart-racer-game-20261222-1600/ravinza-co/neon-harbor-kart-grand-prix/rank.svg)](https://make.fun/bounty/best-kart-racer-game-20261222-1600/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=best-kart-racer-game-20261222-1600)
+[![reward](https://make.fun/badge/best-kart-racer-game-20261222-1600/ravinza-co/neon-harbor-kart-grand-prix/reward.svg)](https://make.fun/bounty/best-kart-racer-game-20261222-1600?utm_source=github&utm_medium=readme&utm_campaign=best-kart-racer-game-20261222-1600)
+
+
 [![Competition](https://img.shields.io/badge/make.fun-best--kart--racer--game-ff2e88)](https://make.fun/bounty/best-kart-racer-game-20261222-1600)
 [![Reward](https://img.shields.io/badge/reward-%24100%20%2F%2050%20places-ffe45e)](https://make.fun/bounty/best-kart-racer-game-20261222-1600)
 [![Rank](https://img.shields.io/badge/judged-screenshots%20%2B%20source%20outline-00c2ff)](https://make.fun/bounty/best-kart-racer-game-20261222-1600)
