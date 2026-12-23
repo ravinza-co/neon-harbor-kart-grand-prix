@@ -47,8 +47,17 @@ export function drawKart(ctx, x, y, width, kart, opts = {}) {
     ctx.fillStyle = '#ffd166';
     ctx.beginPath(); ctx.arc(wx + w * 0.11, -h * 0.17, w * 0.045, 0, 6.29); ctx.fill();
   }
-  // body shell
-  ctx.fillStyle = kart.color;
+  // tyre tread stripes + exhaust pipes
+  ctx.fillStyle='rgba(255,255,255,0.20)';
+  for(const side of[-1,1])for(let i=0;i<3;i++)ctx.fillRect(side*w*0.40-w*0.085,-h*(0.30-i*0.09),w*0.17,h*0.028);
+  ctx.fillStyle='#3a3a52';
+  for(const side of[-1,1]){rounded(ctx,side*w*0.20-w*0.045,-h*0.20,w*0.09,h*0.10,w*0.03);ctx.fill();}
+  ctx.fillStyle='#0c0c18';
+  for(const side of[-1,1]){ctx.beginPath();ctx.ellipse(side*w*0.20,-h*0.115,w*0.032,h*0.022,0,0,6.29);ctx.fill();}
+  // body shell with sunset shading: lit top, deep base
+  const bodyGrad=ctx.createLinearGradient(0,-h*0.56,0,0);
+  bodyGrad.addColorStop(0,kart.color);bodyGrad.addColorStop(0.55,kart.color);bodyGrad.addColorStop(1,'rgba(10,10,40,0.55)');
+  ctx.fillStyle = bodyGrad;
   ctx.strokeStyle = 'rgba(12,12,32,0.85)';
   ctx.lineWidth = Math.max(1.5, w * 0.012);
   ctx.beginPath();
@@ -68,6 +77,13 @@ export function drawKart(ctx, x, y, width, kart, opts = {}) {
   ctx.font = `900 ${Math.round(w * 0.17)}px system-ui, sans-serif`;
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
   ctx.fillText(String(opts.number ?? ''), 0, -h * 0.27);
+  // side pods + glossy top highlight
+  ctx.fillStyle='rgba(0,0,0,0.28)';
+  for(const side of[-1,1]){rounded(ctx,side>0?w*0.24:-w*0.40,-h*0.34,w*0.16,h*0.20,w*0.05);ctx.fill();}
+  ctx.fillStyle='rgba(255,255,255,0.38)';
+  ctx.beginPath();ctx.ellipse(-w*0.20,-h*0.46,w*0.15,h*0.045,-0.18,0,6.29);ctx.fill();
+  ctx.fillStyle='rgba(255,90,90,0.95)';
+  for(const side of[-1,1]){rounded(ctx,side*w*0.30-w*0.045,-h*0.17,w*0.09,h*0.045,w*0.02);ctx.fill();}
   // seat + driver torso
   ctx.fillStyle = '#1d1d33';
   rounded(ctx, -w * 0.20, -h * 0.72, w * 0.40, h * 0.30, w * 0.08); ctx.fill();
@@ -91,12 +107,20 @@ export function drawKart(ctx, x, y, width, kart, opts = {}) {
   ctx.beginPath(); ctx.arc(0, -h * 0.88, hr, -1.95, -1.19); ctx.lineTo(0, -h * 0.88); ctx.closePath(); ctx.fill();
   ctx.fillStyle = 'rgba(255,255,255,0.85)';
   ctx.beginPath(); ctx.ellipse(-hr * 0.38, -h * 0.88 - hr * 0.42, hr * 0.30, hr * 0.16, -0.6, 0, 6.29); ctx.fill();
+  ctx.fillStyle='rgba(255,255,255,0.92)';
+  ctx.fillRect(-w*0.035,-h*0.78,w*0.07,h*0.30);
+  ctx.fillStyle='rgba(12,12,32,0.88)';
+  ctx.beginPath();ctx.ellipse(0,-h*0.88+hr*0.34,hr*0.82,hr*0.30,0,0,Math.PI);ctx.fill();
+  ctx.fillStyle='#ffe45e';ctx.font=`900 ${Math.round(w*0.055)}px system-ui,sans-serif`;
+  ctx.fillText(String(opts.number??''),0,-h*0.88+hr*0.52);
   // spoiler on struts, above everything
   ctx.fillStyle = '#14142b';
   ctx.fillRect(-w * 0.30, -h * 0.62, w * 0.05, h * 0.20);
   ctx.fillRect(w * 0.25, -h * 0.62, w * 0.05, h * 0.20);
   ctx.fillStyle = kart.color;
   rounded(ctx, -w * 0.43, -h * 0.72, w * 0.86, h * 0.11, w * 0.04); ctx.fill(); ctx.stroke();
+  ctx.fillStyle='#14142b';
+  for(const side of[-1,1]){rounded(ctx,side*w*0.43-(side>0?0:w*0.045),-h*0.80,w*0.045,h*0.20,w*0.02);ctx.fill();}
   ctx.fillStyle = 'rgba(255,255,255,0.9)';
   ctx.font = `800 ${Math.round(w * 0.075)}px system-ui, sans-serif`;
   ctx.fillText(opts.spoilerText || 'NEON HARBOR', 0, -h * 0.665);
@@ -243,6 +267,11 @@ export function drawProp(ctx, kind, x, y, scale, seedIndex) {
 export function drawItemBox(ctx, x, y, size, spin, time) {
   const bob = Math.sin(time * 3 + spin) * size * 0.10;
   ctx.save();
+  ctx.fillStyle='rgba(10,10,40,0.35)';
+  ctx.beginPath();ctx.ellipse(x,y+size*0.72,size*0.42,size*0.12,0,0,6.29);ctx.fill();
+  const glow=ctx.createRadialGradient(x,y+bob,2,x,y+bob,size*0.95);
+  glow.addColorStop(0,'rgba(255,200,60,0.55)');glow.addColorStop(1,'rgba(255,160,40,0)');
+  ctx.fillStyle=glow;ctx.beginPath();ctx.arc(x,y+bob,size*0.95,0,6.29);ctx.fill();
   ctx.translate(x, y + bob);
   ctx.rotate(Math.sin(time * 2.2 + spin) * 0.16);
   const grad = ctx.createLinearGradient(-size / 2, -size / 2, size / 2, size / 2);

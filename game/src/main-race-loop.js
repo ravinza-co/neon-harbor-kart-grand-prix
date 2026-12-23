@@ -235,16 +235,20 @@ export function drawRace(ctx, state) {
   renderRaceView(ctx, state);
   const { player } = state;
   // speed lines while boosting sell the velocity
-  if (player.boostTime > 0) {
+  if (player.boostTime > 0 || player.speed > MAX_SPEED * 0.86) {
     ctx.save();
-    ctx.strokeStyle = 'rgba(255,255,255,0.5)';
-    ctx.lineWidth = 3;
-    for (let i = 0; i < 14; i++) {
-      const y = 90 + ((i * 97 + state.time * 900) % 520);
+    ctx.lineCap = 'round';
+    for (let i = 0; i < 26; i++) {
+      const y = 70 + ((i * 97 + state.time * 1250) % 560);
       const side = i % 2 ? 1 : -1;
-      const x = side > 0 ? VIEW_W - 40 - (i * 53) % 190 : 40 + (i * 53) % 190;
-      ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x - side * 74, y + 16); ctx.stroke();
+      const x = side > 0 ? VIEW_W - 26 - (i * 53) % 250 : 26 + (i * 53) % 250;
+      ctx.strokeStyle = i % 3 ? 'rgba(255,255,255,0.62)' : 'rgba(255,210,90,0.75)';
+      ctx.lineWidth = 3 + (i % 3);
+      ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x - side * (92 + (i % 4) * 26), y + 20); ctx.stroke();
     }
+    const vig = ctx.createRadialGradient(640, 380, 300, 640, 380, 760);
+    vig.addColorStop(0, 'rgba(255,140,40,0)'); vig.addColorStop(1, 'rgba(255,110,30,0.20)');
+    ctx.fillStyle = vig; ctx.fillRect(0, 0, VIEW_W, VIEW_H);
     ctx.restore();
   }
   // the player's kart, big in the foreground, leaning with the steering

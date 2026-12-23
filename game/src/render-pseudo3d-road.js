@@ -49,6 +49,12 @@ export function drawHarborBackdrop(ctx, parallax, time) {
   ctx.fillRect(sunX - 240, 90, 480, 480);
   ctx.fillStyle = '#fff3c4';
   ctx.beginPath(); ctx.arc(sunX, 330, 62, 0, 6.29); ctx.fill();
+  // early stars + harbour birds
+  ctx.fillStyle='rgba(255,255,255,0.85)';
+  for(let i=0;i<46;i++){const sx=(i*173)%1280,sy=18+(i*61)%150;ctx.globalAlpha=0.25+((i*37)%60)/100;ctx.fillRect(sx,sy,2.4,2.4);}
+  ctx.globalAlpha=1;ctx.strokeStyle='rgba(30,24,70,0.75)';ctx.lineWidth=2.6;ctx.lineCap='round';
+  for(let i=0;i<7;i++){const bx=((i*211-parallax*0.7-time*14)%1400+1400)%1400-60,by=96+(i%3)*34+Math.sin(time*2+i)*4,fl=Math.sin(time*7+i*1.7)*5;
+    ctx.beginPath();ctx.moveTo(bx-13,by+fl);ctx.quadraticCurveTo(bx-4,by-6,bx,by);ctx.quadraticCurveTo(bx+4,by-6,bx+13,by+fl);ctx.stroke();}
   // cloud bands
   ctx.fillStyle = 'rgba(255,190,170,0.55)';
   for (let i = 0; i < 6; i++) {
@@ -72,6 +78,12 @@ export function drawHarborBackdrop(ctx, parallax, time) {
     }
     ctx.fillStyle = 'rgba(43,32,92,0.85)';
   }
+  // neon signs on the skyline
+  const signs=['GP','#ff2e88','BAR','#00f5d4','PIER','#ffe45e','CAFE','#ff9f1c'];
+  ctx.font='900 17px system-ui,sans-serif';ctx.textAlign='center';
+  for(let i=0;i<4;i++){const sx=((i*347+150-parallax*0.8)%1500+1500)%1500-110;
+    ctx.fillStyle='rgba(10,10,36,0.85)';ctx.fillRect(sx-34,318,68,26);
+    ctx.fillStyle=signs[i*2+1];ctx.fillText(signs[i*2],sx,336);}
   // ferris wheel, turning slowly over the marina
   const fx = 335 - parallax * 1.1, fy = 268, fr = 104;
   ctx.strokeStyle = 'rgba(30,24,80,0.9)';
@@ -201,6 +213,8 @@ export function renderRaceView(ctx, state) {
           p2.x + lane * p2.w + lw2, p2.y, p2.x + lane * p2.w - lw2, p2.y, 'rgba(255,255,255,0.75)');
       }
     }
+    if(band){ctx.fillStyle='rgba(12,12,30,0.30)';
+      for(const lane of[-0.20,0.20])poly(ctx,p1.x+lane*p1.w-p1.w*0.045,p1.y,p1.x+lane*p1.w+p1.w*0.045,p1.y,p2.x+lane*p2.w+p2.w*0.045,p2.y,p2.x+lane*p2.w-p2.w*0.045,p2.y,'rgba(12,12,30,0.30)');}
     if (seg.boostPad) {
       const pulse = 0.75 + 0.25 * Math.sin(time * 9);
       ctx.fillStyle = `rgba(255,190,40,${pulse})`;
