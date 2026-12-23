@@ -26,16 +26,30 @@ export function drawKart(ctx, x, y, width, kart, opts = {}) {
   if (opts.boosting) {
     for (const side of [-1, 1]) {
       const fx = side * w * 0.20;
-      const flame = h * (0.34 + 0.10 * Math.sin((opts.time || 0) * 40 + side));
+      const flame = h * (0.62 + 0.16 * Math.sin((opts.time || 0) * 40 + side));
       const grad = ctx.createLinearGradient(0, -h * 0.16, 0, -h * 0.16 + flame);
-      grad.addColorStop(0, '#fff3b0'); grad.addColorStop(0.45, '#ff9f1c'); grad.addColorStop(1, 'rgba(255,60,60,0)');
+      grad.addColorStop(0, '#ffffff'); grad.addColorStop(0.22, '#7df9ff'); grad.addColorStop(0.5, '#ff9f1c'); grad.addColorStop(1, 'rgba(255,45,120,0)');
       ctx.fillStyle = grad;
       ctx.beginPath();
-      ctx.moveTo(fx - w * 0.055, -h * 0.16);
-      ctx.lineTo(fx + w * 0.055, -h * 0.16);
+      ctx.moveTo(fx - w * 0.085, -h * 0.16);
+      ctx.lineTo(fx + w * 0.085, -h * 0.16);
       ctx.lineTo(fx, -h * 0.16 + flame);
       ctx.closePath(); ctx.fill();
     }
+  }
+  if (opts.boosting) {
+    // side jet cones spilling past the rear wheels — visible at frame bottom
+    for (const side of [-1, 1]) {
+      const jg = ctx.createLinearGradient(side*w*0.28, -h*0.14, side*w*0.62, h*0.10);
+      jg.addColorStop(0,'rgba(255,255,255,0.95)'); jg.addColorStop(0.35,'rgba(125,249,255,0.85)');
+      jg.addColorStop(0.7,'rgba(255,159,28,0.75)'); jg.addColorStop(1,'rgba(255,45,120,0)');
+      ctx.fillStyle=jg; ctx.beginPath();
+      ctx.moveTo(side*w*0.24,-h*0.20); ctx.lineTo(side*w*0.66,h*0.06); ctx.lineTo(side*w*0.30,-h*0.02);
+      ctx.closePath(); ctx.fill();
+    }
+    const glow=ctx.createRadialGradient(0,-h*0.05,4,0,-h*0.05,w*0.72);
+    glow.addColorStop(0,'rgba(255,170,40,0.55)');glow.addColorStop(1,'rgba(255,80,40,0)');
+    ctx.fillStyle=glow;ctx.beginPath();ctx.ellipse(0,-h*0.02,w*0.72,h*0.30,0,0,6.29);ctx.fill();
   }
   // rear wheels
   for (const side of [-1, 1]) {
@@ -133,32 +147,59 @@ export function drawKart(ctx, x, y, width, kart, opts = {}) {
   }
   ctx.restore();
   if (opts.nameTag) {
+    // Variant B: rival-memory name plate — big, colour-coded, mood + grudge pips
+    const MOOD = { furious: '🔥 FURIOUS', annoyed: '😤 ANNOYED', wary: '👀 WARY', hunting: '🎯 HUNTING YOU', respect: '🤝 RESPECT', calm: '' };
+    const moodLabel = MOOD[opts.mood] || '';
+    const label = moodLabel ? `${opts.nameTag} · ${moodLabel}` : opts.nameTag;
+    const fs = Math.min(27, Math.max(14, Math.round(width * 0.135)));
     ctx.save();
-    ctx.font = `800 ${Math.max(11, Math.round(width * 0.11))}px system-ui, sans-serif`;
-    const tw = ctx.measureText(opts.nameTag).width + 16;
-    ctx.fillStyle = 'rgba(10,12,38,0.82)';
-    rounded(ctx, x - tw / 2, y - h * 1.22, tw, Math.max(18, width * 0.16), 8); ctx.fill();
+    ctx.font = `900 ${fs}px system-ui, sans-serif`;
+    const tw = ctx.measureText(label).width + 30;
+    const th = Math.min(42, Math.max(26, width * 0.21));
+    const tx = Math.max(6, Math.min(1274 - tw, x - tw / 2)), ty = Math.max(192, y - h * 1.30);
+    if (opts.grudge) { // pulsing target ring under a rival who remembers you
+      ctx.strokeStyle = 'rgba(255,46,88,0.9)'; ctx.lineWidth = Math.max(3, width * 0.03);
+      ctx.beginPath(); ctx.ellipse(x, y + h * 0.02, w * 0.62, h * 0.14, 0, 0, 6.29); ctx.stroke();
+      ctx.strokeStyle = 'rgba(255,228,94,0.85)'; ctx.lineWidth = Math.max(2, width * 0.018);
+      ctx.beginPath(); ctx.ellipse(x, y + h * 0.02, w * 0.72, h * 0.18, 0, 0, 6.29); ctx.stroke();
+    }
+    ctx.fillStyle = opts.grudge ? 'rgba(90,8,36,0.94)' : 'rgba(10,12,38,0.9)';
+    rounded(ctx, tx, ty, tw, th, 10); ctx.fill();
+    ctx.strokeStyle = kart.color; ctx.lineWidth = Math.max(2.5, width * 0.028); ctx.stroke();
     ctx.fillStyle = '#fff';
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    ctx.fillText(opts.nameTag, x, y - h * 1.22 + Math.max(9, width * 0.08));
+    ctx.fillText(label, tx + tw / 2, ty + th / 2 + 1);
+    // grudge pips: one red dot per remembered bump/overtake
+    const pips = Math.min(5, opts.grudge || 0);
+    for (let i = 0; i < pips; i++) {
+      ctx.fillStyle = '#ff2e58';
+      ctx.beginPath(); ctx.arc(x - (pips - 1) * 11 + i * 22, ty + th + 12, 7, 0, 6.29); ctx.fill();
+      ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.stroke();
+    }
+    // pointer notch down to the helmet
+    ctx.fillStyle = kart.color;
+    ctx.beginPath(); ctx.moveTo(x - 9, ty + th); ctx.lineTo(x + 9, ty + th); ctx.lineTo(x, ty + th + (pips ? 24 : 13)); ctx.closePath(); ctx.fill();
     ctx.restore();
   }
 }
 
 export function drawSpeechBubble(ctx, x, y, text) {
+  // Variant B: revenge bubble, bigger and bolder so the grudge reads at thumbnail size
   ctx.save();
-  ctx.font = '700 17px system-ui, sans-serif';
-  const tw = ctx.measureText(text).width + 24;
+  ctx.font = '900 21px system-ui, sans-serif';
+  const tw = ctx.measureText(text).width + 36;
   x = Math.max(tw / 2 + 8, Math.min(1272 - tw / 2, x));
+  ctx.fillStyle = 'rgba(10,10,40,0.35)';
+  rounded(ctx, x - tw / 2 + 4, y - 46, tw, 46, 14); ctx.fill();
   ctx.fillStyle = '#ffffff';
-  ctx.strokeStyle = '#14142b'; ctx.lineWidth = 2.5;
-  rounded(ctx, x - tw / 2, y - 38, tw, 36, 12); ctx.fill(); ctx.stroke();
+  ctx.strokeStyle = '#ff2e58'; ctx.lineWidth = 4;
+  rounded(ctx, x - tw / 2, y - 50, tw, 46, 14); ctx.fill(); ctx.stroke();
   ctx.beginPath();
-  ctx.moveTo(x - 8, y - 3); ctx.lineTo(x + 8, y - 3); ctx.lineTo(x, y + 12);
-  ctx.closePath(); ctx.fill(); ctx.stroke();
+  ctx.moveTo(x - 11, y - 5); ctx.lineTo(x + 11, y - 5); ctx.lineTo(x, y + 15);
+  ctx.closePath(); ctx.fillStyle = '#fff'; ctx.fill(); ctx.stroke();
   ctx.fillStyle = '#14142b';
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  ctx.fillText(text, x, y - 20);
+  ctx.fillText(text, x, y - 27);
   ctx.restore();
 }
 

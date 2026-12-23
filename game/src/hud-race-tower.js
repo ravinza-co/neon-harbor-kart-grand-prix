@@ -55,34 +55,57 @@ export function drawHud(ctx, state) {
   ctx.fillStyle = '#bde0fe';
   ctx.fillText(`BEST LAP ${formatTime(bestLap)}`, 1240, 96);
 
-  // rival-memory banner, top centre — the system, named every time it fires
+  // rival-memory banner, top centre — Variant B: dramatic revenge headline
   if (memoryBanner) {
-    ctx.font = '900 24px system-ui, sans-serif';
-    const tw = ctx.measureText(memoryBanner).width + 76;
-    panel(ctx, 640 - tw / 2, 20, tw, 52, 'rgba(90,10,60,0.85)');
+    ctx.font = '900 27px system-ui, sans-serif';
+    const label = `🧠 ${memoryBanner}`;
+    const tw = ctx.measureText(label).width + 64;
+    const grad = ctx.createLinearGradient(640 - tw / 2, 0, 640 + tw / 2, 0);
+    grad.addColorStop(0, 'rgba(120,4,52,0.95)'); grad.addColorStop(0.5, 'rgba(190,10,80,0.95)'); grad.addColorStop(1, 'rgba(120,4,52,0.95)');
+    panel(ctx, 640 - tw / 2, 16, tw, 58, grad);
+    ctx.strokeStyle = '#ffe45e'; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.roundRect(640 - tw / 2, 16, tw, 58, 14); ctx.stroke();
     ctx.textAlign = 'center';
-    ctx.fillStyle = '#ffd6ff';
-    ctx.fillText(`🧠 ${memoryBanner}`, 640, 47);
+    ctx.fillStyle = '#ffffff';
+    ctx.fillText(label, 640, 46);
   }
 
-  // position tower, right edge
-  panel(ctx, 1108, 150, 150, 8 * 37 + 44);
+  // position tower, right edge — Variant B: alive with mood + grudge heat
+  const MOOD_ICON = { furious: '🔥', annoyed: '😤', wary: '👀', hunting: '🎯', respect: '🤝' };
+  panel(ctx, 1092, 146, 166, 8 * 38 + 48);
   ctx.textAlign = 'left';
   ctx.fillStyle = '#ffe45e';
   ctx.font = '900 19px system-ui, sans-serif';
-  ctx.fillText('POSITION', 1124, 174);
+  ctx.fillText('POSITION', 1108, 171);
+  ctx.fillStyle = '#ff8fa3';
+  ctx.font = '800 14px system-ui, sans-serif';
+  ctx.fillText('🧠', 1236, 171);
   ranked.forEach((kart, i) => {
-    const y = 206 + i * 37;
+    const y = 204 + i * 38;
+    const mem = kart.memory || {};
+    const grudge = (mem.bumps || 0) + (mem.overtakenBy || 0);
+    const hot = kart !== player && grudge > 0 && mem.mood !== 'calm';
     if (kart === player) {
-      ctx.fillStyle = 'rgba(255,228,94,0.28)';
-      ctx.beginPath(); ctx.roundRect(1116, y - 16, 134, 32, 8); ctx.fill();
+      ctx.fillStyle = 'rgba(255,228,94,0.32)';
+      ctx.beginPath(); ctx.roundRect(1100, y - 17, 150, 34, 8); ctx.fill();
+      ctx.strokeStyle = '#ffe45e'; ctx.lineWidth = 2; ctx.stroke();
+    } else if (hot) {
+      ctx.fillStyle = 'rgba(255,46,88,0.30)';
+      ctx.beginPath(); ctx.roundRect(1100, y - 17, 150, 34, 8); ctx.fill();
+      ctx.strokeStyle = '#ff2e58'; ctx.lineWidth = 2; ctx.stroke();
     }
     ctx.fillStyle = kart.color;
-    ctx.beginPath(); ctx.arc(1134, y, 9, 0, 6.29); ctx.fill();
+    ctx.beginPath(); ctx.arc(1118, y, 10, 0, 6.29); ctx.fill();
     ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.stroke();
     ctx.fillStyle = '#ffffff';
-    ctx.font = kart === player ? '900 20px system-ui, sans-serif' : '700 19px system-ui, sans-serif';
-    ctx.fillText(`${i + 1} ${kart === player ? 'YOU' : kart.name}`, 1152, y + 1);
+    ctx.font = kart === player || hot ? '900 20px system-ui, sans-serif' : '700 19px system-ui, sans-serif';
+    ctx.fillText(`${i + 1} ${kart === player ? 'YOU' : kart.name}`, 1136, y + 1);
+    if (kart !== player && MOOD_ICON[mem.mood]) {
+      ctx.font = '19px system-ui, sans-serif';
+      ctx.textAlign = 'right';
+      ctx.fillText(MOOD_ICON[mem.mood], 1244, y + 1);
+      ctx.textAlign = 'left';
+    }
   });
 
   // minimap: harbour loop outline with every kart as a dot

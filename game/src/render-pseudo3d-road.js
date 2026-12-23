@@ -131,6 +131,62 @@ export function drawHarborBackdrop(ctx, parallax, time) {
     const gx = sunX + Math.sin(i * 12.9898) * (30 + i * 2.4);
     ctx.fillRect(gx, 406 + i * 1.55, 16 + (i % 5) * 7, 2.4);
   }
+  // VARIANT C SPECTACLE: festival fireworks over the harbour
+  const bursts=[[210,120,'#ff2e88'],[1050,95,'#00f5d4'],[640,70,'#ffe45e'],[430,165,'#4cc9f0']];
+  for(let b=0;b<bursts.length;b++){
+    const [bx0,by0,col]=bursts[b]; const bx=bx0-parallax*0.25;
+    const phase=((time*0.45+b*0.27)%1); const R=26+phase*74; const fade=1-phase*0.75;
+    ctx.save(); ctx.globalAlpha=fade; ctx.strokeStyle=col; ctx.lineWidth=3.2; ctx.lineCap='round';
+    ctx.shadowColor=col; ctx.shadowBlur=14;
+    for(let i=0;i<18;i++){const a=i/18*6.283+b;const r1=R*0.55,r2=R*(0.9+((i*37)%10)/38);
+      ctx.beginPath();ctx.moveTo(bx+Math.cos(a)*r1,by0+Math.sin(a)*r1*0.82);
+      ctx.lineTo(bx+Math.cos(a)*r2,by0+Math.sin(a)*r2*0.82+phase*16);ctx.stroke();
+      ctx.fillStyle='#ffffff';ctx.beginPath();ctx.arc(bx+Math.cos(a)*r2,by0+Math.sin(a)*r2*0.82+phase*16,2.6,0,6.29);ctx.fill();}
+    ctx.restore();
+  }
+  // lantern strings sagging across the festival sky
+  const lanternCols=['#ff5d73','#ffd166','#06d6a0','#4cc9f0','#ff9f1c'];
+  for(let row=0;row<2;row++){
+    const y0=118+row*72, sag=54+row*16;
+    ctx.strokeStyle='rgba(20,16,60,0.65)';ctx.lineWidth=2.4;ctx.beginPath();
+    for(let x=-40;x<=1320;x+=40){const t=(x+40)/1360;const y=y0+Math.sin(t*Math.PI)*sag - parallax*0.15;
+      x===-40?ctx.moveTo(x,y):ctx.lineTo(x,y);}ctx.stroke();
+    for(let i=0;i<17;i++){const t=i/16;const x=-20+t*1320;const y=y0+Math.sin(t*Math.PI)*sag-parallax*0.15;
+      const sway=Math.sin(time*2.2+i*1.3+row)*3;const col=lanternCols[(i+row*2)%5];
+      ctx.save();ctx.shadowColor=col;ctx.shadowBlur=16;ctx.fillStyle=col;
+      ctx.beginPath();ctx.ellipse(x+sway,y+15,10,13,0,0,6.29);ctx.fill();ctx.restore();
+      ctx.fillStyle='rgba(255,255,255,0.85)';ctx.beginPath();ctx.ellipse(x+sway-3,y+10,3.4,5,0,0,6.29);ctx.fill();}
+  }
+  // illuminated festival boats bobbing on the sea strip
+  for(let i=0;i<5;i++){
+    const bx=((i*331+90-parallax*1.6-time*9)%1450+1450)%1450-85;
+    const by=438+(i%2)*17+Math.sin(time*1.8+i*2)*2.5; const sc=0.75+(i%3)*0.22;
+    ctx.fillStyle='rgba(18,20,52,0.92)';
+    ctx.beginPath();ctx.moveTo(bx-52*sc,by);ctx.lineTo(bx+52*sc,by);ctx.lineTo(bx+34*sc,by+15*sc);ctx.lineTo(bx-34*sc,by+15*sc);ctx.closePath();ctx.fill();
+    ctx.strokeStyle='rgba(18,20,52,0.92)';ctx.lineWidth=3.4*sc;
+    ctx.beginPath();ctx.moveTo(bx,by);ctx.lineTo(bx,by-58*sc);ctx.stroke();
+    ctx.fillStyle=['#ff5d73','#ffd166','#4cc9f0','#06d6a0','#ff9f1c'][i];
+    ctx.beginPath();ctx.moveTo(bx+3*sc,by-56*sc);ctx.lineTo(bx+3*sc,by-6*sc);ctx.lineTo(bx+36*sc,by-6*sc);ctx.closePath();ctx.fill();
+    ctx.fillStyle='rgba(255,255,255,0.9)';
+    ctx.beginPath();ctx.moveTo(bx-3*sc,by-50*sc);ctx.lineTo(bx-3*sc,by-6*sc);ctx.lineTo(bx-28*sc,by-6*sc);ctx.closePath();ctx.fill();
+    for(let l=0;l<6;l++){ctx.fillStyle=lanternCols[(l+i)%5];ctx.beginPath();ctx.arc(bx-42*sc+l*17*sc,by-3*sc,3.2*sc,0,6.29);ctx.fill();}
+    ctx.fillStyle='rgba(255,220,150,0.35)';ctx.fillRect(bx-38*sc,by+19*sc,76*sc,2.6);
+  }
+  // crowd silhouettes waving along both harbour rails
+  for(const side of[0,1]){
+    const x0=side?1010:8;
+    for(let i=0;i<26;i++){
+      const cx=x0+i*10.4, cy=414+((i*29)%3)*7+Math.abs(Math.sin(time*5+i*1.7))*-5;
+      ctx.fillStyle=i%4?'rgba(16,14,48,0.88)':'rgba(90,30,90,0.9)';
+      ctx.beginPath();ctx.arc(cx,cy,5.2,0,6.29);ctx.fill();
+      ctx.fillRect(cx-4.6,cy+4,9.2,13);
+      ctx.strokeStyle=ctx.fillStyle;ctx.lineWidth=2.6;ctx.lineCap='round';
+      const wave=Math.sin(time*7+i*2.1)*5;
+      ctx.beginPath();ctx.moveTo(cx-4,cy+7);ctx.lineTo(cx-9,cy-3+wave);ctx.stroke();
+      ctx.beginPath();ctx.moveTo(cx+4,cy+7);ctx.lineTo(cx+9,cy-3-wave);ctx.stroke();
+      if(i%5===0){ctx.fillStyle=lanternCols[i%5];ctx.fillRect(cx+7,cy-15-wave,9,6);}
+    }
+  }
 }
 
 const GROUND = {
@@ -289,13 +345,17 @@ export function renderRaceView(ctx, state) {
       const percent = ((rival.progress % SEGMENT_LENGTH) + SEGMENT_LENGTH) % SEGMENT_LENGTH / SEGMENT_LENGTH;
       const rx = p1.x + (seg.p2.x - p1.x) * percent + rival.lateral * (p1.w + (seg.p2.w - p1.w) * percent);
       const ry = p1.y + (seg.p2.y - p1.y) * percent;
-      const kartW = Math.max(14, (p1.w + (seg.p2.w - p1.w) * percent) * 0.52);
+      // Variant B: rivals are the heroes — 22% bigger, mood plate + grudge pips
+      const kartW = Math.max(16, (p1.w + (seg.p2.w - p1.w) * percent) * 0.635);
+      const mem = rival.memory || {};
+      const grudge = (mem.bumps || 0) + (mem.overtakenBy || 0);
       drawKart(ctx, rx, ry, kartW, rival, {
         number: rival.number, boosting: rival.boostTime > 0, shield: rival.shieldTime > 0,
-        time, nameTag: kartW > 62 ? rival.name : null, spoilerText: rival.name,
+        time, nameTag: kartW > 54 ? rival.name : null, spoilerText: rival.name,
+        mood: mem.mood, grudge: grudge > 0 && mem.mood !== 'calm' ? grudge : 0,
       });
-      if (state.bubble && state.bubble.rival === rival && kartW > 70) {
-        drawSpeechBubble(ctx, rx, ry - kartW * 1.18, state.bubble.text);
+      if (state.bubble && state.bubble.rival === rival && kartW > 64) {
+        drawSpeechBubble(ctx, rx - kartW * 1.02, Math.max(310, ry - kartW * 0.52), state.bubble.text);
       }
     }
     ctx.restore();

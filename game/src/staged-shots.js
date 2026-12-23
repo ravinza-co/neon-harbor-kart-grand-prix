@@ -37,10 +37,11 @@ export function applyStagedShot(state, shot) {
     // On the grid under the gantry: three rows ahead, lights lit, lap 1/3.
     player.progress = course.length - 27 * SEGMENT_LENGTH;
     player.lateral = -0.34; player.speed = 0; player.item = null;
-    place(state, mira, 19, -0.36); place(state, bara, 19, 0.36);
-    place(state, sari, 15, -0.36); place(state, dito, 15, 0.36);
-    place(state, lala, 11, -0.36); place(state, omar, 11, 0.36);
-    place(state, nina, 6.5, 0.36);
+    place(state, mira, 15, -0.38); place(state, bara, 15, 0.38);
+    place(state, sari, 11.5, -0.38); place(state, dito, 11.5, 0.38);
+    place(state, lala, 9.5, -0.38); place(state, omar, 9.5, 0.34);
+    place(state, nina, 5.5, 0.28);
+    mira.memory.mood = 'hunting'; mira.memory.overtakenBy = 1;
     // Nina shares the back row beside you, a nose ahead on the grid.
     state.phase = 'countdown';
     state.lightsLit = 3;
@@ -53,14 +54,14 @@ export function applyStagedShot(state, shot) {
     player.progress = course.length + 426 * SEGMENT_LENGTH;
     player.lateral = -0.18; player.speed = BOOST_SPEED * 0.97;
     player.boostTime = 1.7; player.item = 'chili'; player.steer = 0.35;
-    place(state, mira, 18, 0.30, 0.97);
-    place(state, bara, 6.8, 0.52, 0.95);
+    place(state, mira, 13, 0.32, 0.97); mira.memory.mood = 'hunting'; mira.memory.overtakenBy = 2;
+    place(state, bara, 7.6, 0.50, 0.95);
     place(state, sari, -4, -0.5, 0.94);
     place(state, dito, -9, 0.4, 0.93);
     place(state, lala, -14, -0.2, 0.92);
     place(state, omar, -19, 0.55, 0.91);
     place(state, nina, -24, -0.55, 0.90);
-    bara.memory.slipstreamed = 1; bara.memory.mood = 'wary';
+    bara.memory.slipstreamed = 1; bara.memory.bumps = 1; bara.memory.mood = 'wary';
     state.memoryBanner = 'BARA felt your slipstream — weaving';
     state.bubble = { rival: bara, text: 'No free tow this time!' };
     state.message = '🌶 SAMBAL BOOST!';
@@ -74,9 +75,9 @@ export function applyStagedShot(state, shot) {
     player.boostTime = 0.8; player.item = 'coconut'; player.shieldTime = 6;
     player.steer = -0.55; player.drifting = true; player.driftCharge = 0.72;
     mira.memory.bumps = 2; mira.memory.mood = 'furious';
-    place(state, mira, 7.4, -0.45, 0.96);
+    place(state, mira, 5.0, -0.48, 0.96);
     mira.guarding = true;
-    place(state, bara, 17, 0.25, 0.97);
+    place(state, bara, 11, 0.28, 0.97); bara.memory.mood = 'wary'; bara.memory.bumps = 1;
     place(state, sari, -5, 0.55, 0.94);
     place(state, dito, -10, -0.45, 0.93);
     place(state, lala, -15, 0.15, 0.92);
@@ -94,8 +95,8 @@ export function applyStagedShot(state, shot) {
     player.progress = course.length * 3 - 8 * SEGMENT_LENGTH;
     player.lateral = 0.05; player.speed = BOOST_SPEED * 0.94;
     player.boostTime = 1.2; player.item = 'kite';
-    place(state, mira, -6.5, -0.48, 0.97);
-    place(state, bara, -11, 0.45, 0.96);
+    place(state, mira, -1.3, -0.74, 0.97);
+    place(state, bara, -1.9, 0.80, 0.96); bara.memory.mood = 'wary'; bara.memory.bumps = 1;
     place(state, sari, -16, -0.15, 0.95);
     place(state, dito, -21, 0.6, 0.94);
     place(state, lala, -26, -0.55, 0.93);

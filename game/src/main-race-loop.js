@@ -238,7 +238,7 @@ export function drawRace(ctx, state) {
   if (player.boostTime > 0 || player.speed > MAX_SPEED * 0.86) {
     ctx.save();
     ctx.lineCap = 'round';
-    for (let i = 0; i < 26; i++) {
+    for (let i = 0; i < 44; i++) {
       const y = 70 + ((i * 97 + state.time * 1250) % 560);
       const side = i % 2 ? 1 : -1;
       const x = side > 0 ? VIEW_W - 26 - (i * 53) % 250 : 26 + (i * 53) % 250;
@@ -246,6 +246,11 @@ export function drawRace(ctx, state) {
       ctx.lineWidth = 3 + (i % 3);
       ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x - side * (92 + (i % 4) * 26), y + 20); ctx.stroke();
     }
+    // radial burst streaks from the vanishing point
+    for(let i=0;i<22;i++){const a=i/22*6.283+0.12;const r1=330+((i*61+state.time*900)%190);
+      const cx=640+Math.cos(a)*r1*1.45, cy=370+Math.sin(a)*r1*0.78;
+      ctx.strokeStyle=i%3?'rgba(255,255,255,0.5)':'rgba(125,249,255,0.65)';ctx.lineWidth=2.6+(i%3);
+      ctx.beginPath();ctx.moveTo(cx,cy);ctx.lineTo(cx+Math.cos(a)*86,cy+Math.sin(a)*48);ctx.stroke();}
     const vig = ctx.createRadialGradient(640, 380, 300, 640, 380, 760);
     vig.addColorStop(0, 'rgba(255,140,40,0)'); vig.addColorStop(1, 'rgba(255,110,30,0.20)');
     ctx.fillStyle = vig; ctx.fillRect(0, 0, VIEW_W, VIEW_H);
